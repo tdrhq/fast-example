@@ -41,4 +41,5 @@ $MAGICK convert -size 375x812 xc:"#F2F2F7" \
 
 
 
+# Regenerated on every CI run; the output must be deterministic.
 echo After convert call
