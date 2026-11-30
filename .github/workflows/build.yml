@@ -27,10 +27,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick fonts-freefont-ttf
           # Allow ImageMagick to read draw commands from a file (gen.sh uses
-          # `-draw @ascii.txt`), which the stock Ubuntu policy blocks.
-          if [ -f /etc/ImageMagick-6/policy.xml ]; then
-            sudo sed -i 's/rights="none" pattern="@\*"/rights="read" pattern="@*"/g' /etc/ImageMagick-6/policy.xml
-          fi
+          # `-draw @ascii.txt`), which the stock policy blocks. The runner
+          # image can have ImageMagick 7 preinstalled next to the apt
+          # ImageMagick 6, with its policy.xml somewhere else, so patch
+          # every policy.xml we can find.
+          for policy in $(sudo find /etc /usr/local/etc /usr/etc /opt -path '*ImageMagick*' -name policy.xml 2>/dev/null); do
+            echo "Patching $policy"
+            sudo sed -i -E 's/rights="none"([[:space:]]+)pattern="@\*"/rights="read"\1pattern="@*"/g' "$policy"
+          done
+          magick -list policy || convert -list policy
 
       - name: Generate screenshots
         run: ./gen.sh
